@@ -3761,6 +3761,12 @@ after confirmation. That grants the ability to act. The configured mode
 still sets the initial state and the starter config is dry-run. The guide
 does not edit config files or guess how to handle custom start commands.
 
+After a native `cargo build --locked --release --workspace`, run
+`./packaging/bundle.sh` on Linux. The archive and checksum land in
+`target/bundles/`. The wrapper uses the same installer with `--no-build`.
+Run `./packaging/test-bundle.sh target/bundles/*.tar.gz` with one archive.
+CI tests and stores this build as an artifact. Publication is separate.
+
 * `systemd --user` unit, `WantedBy=graphical-session.target`.
 * **Not a Flatpak.** A sandboxed daemon cannot see or freeze host processes.
 * Ship curated per-app presets (Slack, Discord, Spotify, Steam, Docker, VMs) and a hard

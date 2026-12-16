@@ -14,6 +14,7 @@ protocol and the CLI, and those are the three things a minor bump may move.
 
 * Run `dozed-setup` for a first-run guide. It can enable or block trials and
   live mode with your confirmation. A new install still starts in dry-run.
+* Linux builds can be packaged with an installer that needs no Rust toolchain.
 
 ### Fixed
 

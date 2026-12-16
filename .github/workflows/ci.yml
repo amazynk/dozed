@@ -49,8 +49,16 @@ jobs:
       # itself off, which is the failure hardest to notice.
       - name: The installer must leave an edited unit alone
         run: |
-          cargo build --release --workspace
+          cargo build --locked --release --workspace
           ./packaging/test-install.sh
+          ./packaging/bundle.sh
+          ./packaging/test-bundle.sh target/bundles/*.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dozed-linux-x86_64
+          path: target/bundles/
+          if-no-files-found: error
 
       # Round-trips the shipped presets through the binary rather than through
       # a unit test: write them out, read them back, validate. `--config

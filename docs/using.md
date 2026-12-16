@@ -5,6 +5,13 @@ option. This page covers the parts that need more than a line.
 
 ## Setting up the service
 
+For a source checkout follow [Install](../README.md#install). If you have a Linux
+bundle from a trusted build, check its checksum with `sha256sum -c dozed-*.tar.gz.sha256`
+in the download directory. Extract the archive for your architecture. In the extracted
+folder run `./install.sh`, then `systemctl --user enable --now dozed.service`.
+The bundle includes the dashboard, command line and helpers. It needs no Rust toolchain.
+Keep the folder for `./install.sh --uninstall`.
+
 Run `dozed-setup` for a checklist. Check `dozectl status`. If the focus source is
 lost, check the compositor helper before trying live mode. On GNOME you may need
 to log out and back in and enable the extension.

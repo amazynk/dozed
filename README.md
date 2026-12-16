@@ -120,7 +120,8 @@ can take effect immediately.
   `dozectl mode dry-run`. A restart reloads the mode from the config.
 * To block live mode and trials across restarts, run `dozed-setup dry-run`.
 
-See [manual setup](docs/using.md#setting-up-the-service) for custom services.
+See [manual setup and Linux bundles](docs/using.md#setting-up-the-service) for
+custom services and installation without a compiler.
 
 ## Using it
 
