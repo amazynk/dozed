@@ -1,7 +1,7 @@
 blank_issues_enabled: true
 contact_links:
   - name: Chat on Discord
-    url: https://amazynk.com/discord/
+    url: https://amazynk.com/discord/?source=dozed
     about: Talk with other users and the developers.
   - name: Report a security problem
     url: https://github.com/amazynk/dozed/security/advisories/new

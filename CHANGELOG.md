@@ -16,6 +16,10 @@ protocol and the CLI, and those are the three things a minor bump may move.
   live mode with your confirmation. A new install still starts in dry-run.
 * Linux builds can be packaged with an installer that needs no Rust toolchain.
 
+### Changed
+
+* The community link identifies Dozed as the source of a Discord visit.
+
 ### Fixed
 
 * The weekly report and setup instructions now explain how to enable live mode

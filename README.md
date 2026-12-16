@@ -30,7 +30,7 @@
   <a href="https://github.com/amazynk/dozed/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/amazynk/dozed/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status"></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT-7cb8e4?style=flat-square" alt="License: MIT"></a>
   <a href="#what-you-need"><img src="https://img.shields.io/badge/platform-Linux-ffb45c?style=flat-square" alt="Platform: Linux"></a>
-  <a href="https://amazynk.com/discord/"><img src="https://img.shields.io/badge/chat-Discord-5865f2?style=flat-square" alt="Chat on Discord"></a>
+  <a href="https://amazynk.com/discord/?source=dozed"><img src="https://img.shields.io/badge/chat-Discord-5865f2?style=flat-square" alt="Chat on Discord"></a>
 </p>
 
 </div>
@@ -205,7 +205,7 @@ differently, `packaging/collect-evidence.sh` gathers what an issue needs.
 
 ## Contributing
 
-Chat is on [Discord](https://amazynk.com/discord/), and bugs and requests go to
+Chat is on [Discord](https://amazynk.com/discord/?source=dozed), and bugs and requests go to
 [issues](https://github.com/amazynk/dozed/issues/new/choose). Before
 sending a change, read [CONTRIBUTING.md](CONTRIBUTING.md), and `DESIGN.md` for the section
 your change touches. Please report security problems privately, as described in

@@ -1,6 +1,6 @@
 # Contributing
 
-Chat is on [Discord](https://amazynk.com/discord/). Bugs go to
+Chat is on [Discord](https://amazynk.com/discord/?source=dozed). Bugs go to
 [issues](https://github.com/amazynk/dozed/issues/new/choose), and security problems go
 privately, as [SECURITY.md](SECURITY.md) describes. Everyone taking part is
 expected to follow the [code of conduct](CODE_OF_CONDUCT.md).

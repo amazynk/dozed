@@ -81,9 +81,9 @@ const GLOBAL_MODES: [(Mode, &str, &str); 2] = [
 /// Where the footer's Discord button goes.
 ///
 /// A page on the project's website that forwards to the current invite, so the
-/// invite can change without a release. No query and no fragment: nothing that
-/// could say who clicked.
-const DISCORD_URL: &str = "https://amazynk.com/discord/";
+/// invite can change without a release. The link names Dozed as the source
+/// without identifying the person who clicked.
+const DISCORD_URL: &str = "https://amazynk.com/discord/?source=dozed";
 
 /// The other apps from the people who make dozed, as the footer's menu offers
 /// them: the menu entry, the page it opens, and the hover.
@@ -92,8 +92,8 @@ const DISCORD_URL: &str = "https://amazynk.com/discord/";
 /// downloads are and which says what it runs on. The dashboard does not
 /// download an app and does not look to see whether one is installed: it would
 /// have to reach the network or read somebody's disk to know, and a status
-/// window for a daemon has no business doing either. Like the Discord address,
-/// these carry no query and no fragment.
+/// window for a daemon has no business doing either. These addresses
+/// carry no query and no fragment.
 ///
 /// A named constant for the same reason [`GLOBAL_MODES`] is: it is the whole of
 /// what the menu can open, so it can be tested rather than read.
@@ -1353,12 +1353,9 @@ mod tests {
     const STATES: [Action; 3] =
         [Action::Restore, Action::Throttle { pct: 5 }, Action::Freeze { reclaim: false }];
 
-    /// The one address this window opens is plain HTTPS and carries nothing
-    /// that could track a click.
     #[test]
-    fn the_discord_link_is_a_plain_https_address() {
-        assert!(DISCORD_URL.starts_with("https://"));
-        assert!(!DISCORD_URL.contains(['?', '#']));
+    fn discord_invite_only_names_the_product() {
+        assert_eq!(DISCORD_URL, "https://amazynk.com/discord/?source=dozed");
     }
 
     /// The menu of other apps opens their pages on the project's own website
