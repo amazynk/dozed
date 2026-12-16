@@ -146,7 +146,7 @@ uninstall() {
     sctl daemon-reload 2>/dev/null || true
     say "removed the systemd unit"
 
-    for b in dozed dozectl dozed-gui; do rm -f "$BIN_DIR/$b"; done
+    for b in dozed dozectl dozed-gui dozed-setup; do rm -f "$BIN_DIR/$b"; done
     say "removed binaries from $BIN_DIR"
 
     for i in dozed dozed-holding dozed-snoozed; do rm -f "$ICON_DIR/$i.svg"; done
@@ -167,18 +167,18 @@ uninstall() {
 
     # Switched off before it is removed, so neither desktop is left with a
     # setting that names a helper which is no longer there.
-    if command -v kwriteconfig6 >/dev/null; then
+    if [ "$WITH_HELPER" = 1 ] && command -v kwriteconfig6 >/dev/null; then
         kwriteconfig6 --file kwinrc --group Plugins --key "${KWIN_ID}Enabled" --delete \
             >/dev/null 2>&1 || true
     fi
-    if command -v kpackagetool6 >/dev/null; then
+    if [ "$WITH_HELPER" = 1 ] && command -v kpackagetool6 >/dev/null; then
         kpackagetool6 --type=KWin/Script --remove "$KWIN_ID" >/dev/null 2>&1 \
             && say "removed the KWin script" || true
     fi
-    if command -v gnome-extensions >/dev/null; then
+    if [ "$WITH_HELPER" = 1 ] && command -v gnome-extensions >/dev/null; then
         gnome-extensions disable "$GNOME_UUID" >/dev/null 2>&1 || true
     fi
-    rm -rf "${GNOME_EXT_DIR:?}/$GNOME_UUID" && say "removed the GNOME extension" || true
+    if [ "$WITH_HELPER" = 1 ]; then rm -rf "${GNOME_EXT_DIR:?}/$GNOME_UUID"; fi
 
     say "left your config at $CONFIG_DIR and state at ${XDG_STATE_HOME:-$HOME/.local/state}/dozed"
     exit 0
@@ -195,7 +195,7 @@ uninstall() {
 # install silently has no effect until the next login, and the version somebody
 # just built is not the one deciding anything.
 WAS_RUNNING=0
-if sctl is-active --quiet dozed.service 2>/dev/null; then
+if manages_our_unit && sctl is-active --quiet dozed.service 2>/dev/null; then
     WAS_RUNNING=1
 fi
 
@@ -211,7 +211,7 @@ elif ! command -v cargo >/dev/null; then
     echo "built into $REPO/target/release." >&2
     exit 1
 else
-    ( cd "$REPO" && cargo build --release --workspace )
+    ( cd "$REPO" && cargo build --locked --release --workspace )
     say "built"
 fi
 for b in dozed dozectl; do
@@ -227,6 +227,8 @@ for b in dozed dozectl; do
     install -m 0755 "$REPO/target/release/$b" "$BIN_DIR/$b"
     say "$b"
 done
+install -m 0755 "$REPO/packaging/dozed-setup" "$BIN_DIR/dozed-setup"
+say "dozed-setup"
 if [ -x "$REPO/target/release/dozed-gui" ]; then
     install -m 0755 "$REPO/target/release/dozed-gui" "$BIN_DIR/dozed-gui"
     say "dozed-gui"
@@ -348,7 +350,7 @@ if [ -e "$UNIT" ]; then
 else
     render_unit "$UNIT"
     say "wrote $UNIT"
-    say "it starts in dry-run; edit ExecStart to go live, deliberately"
+    say "it starts in dry-run"
 fi
 sctl daemon-reload
 
@@ -456,9 +458,9 @@ say "watch it:   dozectl status && dozectl watch"
 say "after a day: dozectl report --since 24h"
 say ""
 if runs_live "$UNIT_DIR/dozed.service"; then
-    say "This unit runs --live: applications will actually be frozen."
+    say "This unit runs --live. Check the current mode with dozectl status."
+    say "To block live mode and trials again, run $BIN_DIR/dozed-setup dry-run"
 else
-    say "It is in dry-run. Live mode is a separate, deliberate step:"
-    say "  edit $UNIT_DIR/dozed.service, change --dry-run to --live"
-    say "  then: systemctl --user restart dozed.service"
+    say "It is in dry-run. No apps will be frozen."
+    say "For help with live mode and trials, run $BIN_DIR/dozed-setup"
 fi

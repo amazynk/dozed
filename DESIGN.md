@@ -3755,6 +3755,12 @@ person's habits, and resolving a factor to three decimals against it is fitting 
 
 ## 15. Packaging
 
+The per-user installer starts new services with `--dry-run`. The optional
+`dozed-setup allow-live` command switches the shipped service to `--live`
+after confirmation. That grants the ability to act. The configured mode
+still sets the initial state and the starter config is dry-run. The guide
+does not edit config files or guess how to handle custom start commands.
+
 * `systemd --user` unit, `WantedBy=graphical-session.target`.
 * **Not a Flatpak.** A sandboxed daemon cannot see or freeze host processes.
 * Ship curated per-app presets (Slack, Discord, Spotify, Steam, Docker, VMs) and a hard

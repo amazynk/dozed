@@ -77,6 +77,8 @@ grep -qE '^ExecStart=.*--dry-run' "$UNIT" || fail "a fresh unit must start in dr
 grep -q "It is in dry-run" "$ROOT/out.txt" || fail "the summary should say dry-run"
 ! grep -q "runs --live" "$ROOT/out.txt" \
     || fail "the summary claims live on a unit whose ExecStart says --dry-run"
+[ -x "$XDG_BIN_HOME/dozed-setup" ] || fail "missing setup guide"
+grep -q "enable --now dozed.service" "$ROOT/out.txt" || fail "missing start instructions"
 ok "a fresh install writes a dry-run unit, and says so"
 
 # 2. The deliberate edit: dry-run to live.
@@ -99,7 +101,7 @@ grep -q -- "yours runs --live" "$ROOT/out.txt" \
 ok "reinstalling preserves --live and offers the shipped unit as .new"
 
 # 4. The closing advice must not tell a live user they are in dry-run.
-grep -q "runs --live: applications will actually be frozen" "$ROOT/out.txt" \
+grep -q "runs --live. Check the current mode" "$ROOT/out.txt" \
     || fail "the summary still claims dry-run on a live unit"
 ! grep -q "It is in dry-run" "$ROOT/out.txt" \
     || fail "the summary contradicts itself on a live unit"
@@ -140,8 +142,9 @@ for f in "$XDG_DATA_HOME/bash-completion/completions/dozectl" \
 done
 ok "completions, manual pages and the desktop entry are installed"
 
-"$REPO/packaging/install.sh" --uninstall >"$ROOT/out.txt" 2>&1 \
+"$REPO/packaging/install.sh" --no-helper --uninstall >"$ROOT/out.txt" 2>&1 \
     || fail "uninstall failed: $(cat "$ROOT/out.txt")"
+[ ! -e "$XDG_BIN_HOME/dozed-setup" ] || fail "setup guide still installed"
 for f in "$XDG_DATA_HOME/bash-completion/completions/dozectl" \
          "$XDG_DATA_HOME/zsh/site-functions/_dozectl" \
          "$XDG_CONFIG_HOME/fish/completions/dozectl.fish" \

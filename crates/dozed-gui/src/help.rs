@@ -79,7 +79,8 @@ pub fn mode(status: &StatusReport) -> String {
     out += &match status.mode {
         Mode::Live => "Live: apps are really being frozen and throttled.".to_owned(),
         Mode::DryRun => "Dry-run: every decision is made and recorded, nothing is touched. \
-                         The report is what live mode would have saved."
+                         The report estimates what live mode might save. On a fresh install, \
+                         run `dozed-setup allow-live` in a terminal before selecting Live."
             .to_owned(),
         Mode::Monitor => {
             "Monitor: decisions are recorded for this app and not acted on.".to_owned()

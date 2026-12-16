@@ -10,6 +10,16 @@ protocol and the CLI, and those are the three things a minor bump may move.
 
 ## [Unreleased]
 
+### Added
+
+* Run `dozed-setup` for a first-run guide. It can enable or block trials and
+  live mode with your confirmation. A new install still starts in dry-run.
+
+### Fixed
+
+* The weekly report and setup instructions now explain how to enable live mode
+  before trying to start a trial or freeze apps.
+
 ## [0.1.1] - 2026-11-24
 
 ### Added

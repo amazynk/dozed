@@ -73,8 +73,8 @@ patient on mains, and on battery its grace shrinks with the charge left.
 
 * Linux with a systemd user session and cgroup v2, which every current desktop distribution
   has.
-* Rust 1.90 or newer, from [rustup](https://rustup.rs). There is no packaged release yet:
-  0.1 installs from source, and builds in a few minutes.
+* For a source build, Git, a C compiler and Rust 1.90 or newer from
+  [rustup](https://rustup.rs). The public release currently installs from source.
 * One of these sessions:
 
 | Session | How dozed sees your windows | Extra piece |
@@ -104,12 +104,23 @@ your config and recorded sessions alone. `--no-build` installs what is already i
 `target/release`; `--no-restart` leaves a running daemon on its old binary; `--no-helper`
 leaves your compositor's own configuration untouched.
 
-It starts in dry-run. Leave it for a day, read `dozectl report`, and switch over when the
-number convinces you:
+If your shell can’t find the commands, add `~/.local/bin` to your PATH. Run
+`dozed-setup` for a checklist. A new installation starts in dry-run. Check
+`dozectl status` for the mode and focus source, then read `dozectl report`
+after a day. It estimates what Dozed would have done.
 
-```sh
-dozectl mode live               # or edit ExecStart in the unit, deliberately
-```
+**Live mode and trials can freeze background apps.** When you’re ready, run
+`dozed-setup allow-live`. It asks before changing the user service and restarting
+it. The starter configuration still runs in dry-run. An existing live configuration
+can take effect immediately.
+
+* To measure power use, run `dozectl trial start` on an idle laptop on battery.
+  [Plugged-in computers need CPU energy access](docs/using.md#measuring-what-it-saves).
+* To freeze eligible apps outside a trial, run `dozectl mode live`. Switch back with
+  `dozectl mode dry-run`. A restart reloads the mode from the config.
+* To block live mode and trials across restarts, run `dozed-setup dry-run`.
+
+See [manual setup](docs/using.md#setting-up-the-service) for custom services.
 
 ## Using it
 
@@ -119,7 +130,7 @@ dozectl mode live               # or edit ExecStart in the unit, deliberately
 | `dozectl watch` | decisions as they happen, this run only (`--all` for history) |
 | `dozectl why <app>` | why this app is in the state it is in; `--rules` for the misses too |
 | `dozectl report` | what dozing saved, or would have — modelled, and measured if you have run a trial |
-| `dozectl trial` | measure whether it actually saves anything, by experiment |
+| `dozectl trial` | check the progress or result of a trial |
 | `dozectl suggest` | search your own recorded day for a better config than the one you run |
 | `dozectl export` | the same numbers as Prometheus metrics, for graphing a week of them |
 | `dozectl upgrade-presets` | rules a later version ships that your config predates |

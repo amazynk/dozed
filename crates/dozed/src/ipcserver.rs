@@ -331,7 +331,7 @@ pub fn handle(daemon: &mut Daemon, request: Request) -> Vec<Response> {
         Request::SetMode { mode } => {
             if mode.acts() && !daemon.is_live() {
                 return vec![Response::Error {
-                    message: "daemon was started without --live; restart it to act".into(),
+                    message: "daemon was started without --live. Run `dozed-setup allow-live` first, then try again.".into(),
                 }];
             }
             match daemon.set_mode_by_hand(mode) {

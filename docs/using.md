@@ -3,6 +3,34 @@
 The commands are listed in the [README](../README.md#using-it), and `man dozectl` has every
 option. This page covers the parts that need more than a line.
 
+## Setting up the service
+
+Run `dozed-setup` for a checklist. Check `dozectl status`. If the focus source is
+lost, check the compositor helper before trying live mode. On GNOME you may need
+to log out and back in and enable the extension.
+
+The installed user service passes `--dry-run`. This blocks trials and live mode.
+Run `dozed-setup allow-live` to change that flag to `--live`. Confirm only if
+you are ready for apps to be frozen. The guide checks the service path and start
+command, asks first and restarts the service. It leaves configuration and records
+alone. With the starter config, you can now run a trial and return to dry-run
+between blocks. If the config already requests live mode, it takes effect on restart.
+
+For a custom service, review `systemctl --user cat dozed.service`. In the active
+unit or override, change only the `ExecStart` flag from `--dry-run` to `--live`.
+The usual file is `${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/dozed.service`.
+After editing it, run
+
+```sh
+systemctl --user daemon-reload
+systemctl --user restart dozed.service
+dozectl status
+```
+
+Outside a trial, `dozectl mode live` begins acting and `dozectl mode dry-run`
+releases held apps. To block future live changes, run `dozed-setup dry-run`
+or reverse the manual edit and reload and restart again.
+
 ## The tray and the weekly notification
 
 There is a tray icon, showing what is held with the panic thaw and the snooze one click
@@ -36,7 +64,7 @@ battery, and six live/dry-run pairs is the fewest that can reach significance at
 
 **On a desktop, or a laptop that lives in a dock**, run `dozectl trial start --on-mains`. There is no discharge
 to measure while the wall is supplying the power, so the experiment judges on the
-processor's own energy counter instead — which needs the RAPL permission below, and is a
+processor's own energy counter instead — which needs [RAPL permission](cpu-power.md), and is a
 narrower claim: it is watts off the CPU, where dozing acts, rather than off the whole
 machine. It refuses outright on a chip pinned to its firmware power limit, where freezing an
 app hands the freed budget to whatever else is runnable instead of lowering the draw.

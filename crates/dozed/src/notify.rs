@@ -130,8 +130,7 @@ pub fn digest(report: &Report, battery_wh: Option<f64>) -> (String, String) {
             "\n\nThe trial you ran found no measurable difference, which is also an answer.",
         ),
         None if report.dry_run => body.push_str(
-            "\n\n`dozectl report` has the detail, `dozectl trial start` measures it for real, \
-             and `dozectl mode live` is how it stops being hypothetical.",
+            "\n\nSee the estimates with `dozectl report`. Run `dozed-setup` for help with live mode and trials.",
         ),
         None => {}
     }
@@ -299,6 +298,8 @@ mod tests {
         assert!(summary.contains("would have saved"), "{summary}");
         assert!(body.contains("would have held"), "{body}");
         assert!(!body.contains("dozed held an app"), "{body}");
+        assert!(body.contains("dozed-setup"), "{body}");
+        assert!(!body.contains("dozectl mode live"), "{body}");
     }
 
     #[test]

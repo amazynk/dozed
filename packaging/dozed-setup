@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Only change the start flag of the running per-user installation.
+set -euo pipefail
+
+unit="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/dozed.service"
+bin="$(cd "$(dirname "$0")" && pwd)"
+service=dozed.service
+fail() { echo "$*" >&2; exit 1; }
+ctl() { systemctl --user "$@"; }
+
+case "${1:-}" in
+    allow-live) flag=--live ;;
+    dry-run) flag=--dry-run ;;
+    "") cat <<'GUIDE'
+1. Start recording without freezing apps on a fresh install
+   systemctl --user enable --now dozed.service
+2. Check the mode and focus source, then read the estimates after a day
+   dozectl status
+   dozectl report
+3. Optional. Allow real freezes and trials
+   dozed-setup allow-live
+   Undo this with dozed-setup dry-run
+GUIDE
+        exit 0 ;;
+    *) fail "Usage: dozed-setup [allow-live|dry-run]" ;;
+esac
+[[ $# == 1 ]] || fail "Choose one mode."
+[[ -f $unit && ! -L $unit && -O $unit ]] || fail "Expected a regular user service at $unit."
+ctl is-active --quiet "$service" || fail "Start Dozed first with systemctl --user enable --now dozed.service"
+[[ $(ctl show -P FragmentPath "$service") == "$unit" ]] || fail "A different service is running. Check systemctl --user cat dozed.service."
+overrides="$(ctl show -P DropInPaths "$service")"
+[[ -z $overrides ]] || fail "This service has overrides. Review it with systemctl --user cat dozed.service."
+start="$(grep '^ExecStart=' "$unit" || true)"
+case "$start" in
+    "ExecStart=$bin/dozed --dry-run"|"ExecStart=$bin/dozed --live") ;;
+    *) fail "Custom start command in $unit. Review its --dry-run or --live flag manually." ;;
+esac
+
+if [[ $start == *" $flag" ]]; then
+    # A hand-edited unit can disagree with a still-running service.
+    pid="$(ctl show -P MainPID "$service")"
+    if [[ ! $pid =~ ^[1-9][0-9]*$ || ! -r /proc/$pid/cmdline ]] ||
+        ! grep -Fzxq -- "$flag" "/proc/$pid/cmdline"; then
+        fail "The service file already says $flag. Check the running service, then reload systemd and restart Dozed."
+    fi
+else
+    echo "This changes $unit to $flag and restarts Dozed."
+    if [[ $flag == --live ]]; then
+        echo "Live mode and trials can freeze background apps. If your config already requests live mode, this can happen immediately."
+    else
+        echo "This releases held apps and blocks live mode and trials."
+    fi
+    echo "Your config and recordings stay in place."
+    read -r -p "Type yes to continue: " reply || reply=""
+    [[ $reply == yes ]] || { echo "No changes made."; exit 0; }
+
+    [[ $(grep '^ExecStart=' "$unit") == "$start" ]] || fail "The service changed during setup. Please review it first."
+    tmp="$(mktemp "$unit.XXXXXX")"
+    trap 'rm -f "$tmp" "$tmp.original"' EXIT
+    cp -p "$unit" "$tmp.original"
+    sed -E "s/^(ExecStart=.*) --(dry-run|live)$/\1 $flag/" "$unit" >"$tmp"
+    chmod --reference="$unit" "$tmp"
+    cmp -s "$tmp.original" "$unit" || fail "The service was edited during setup. Please try again."
+    mv "$tmp" "$unit"
+    if ! ctl daemon-reload || ! ctl restart "$service"; then
+        if [[ $flag == --dry-run ]]; then
+            fail "The dry-run flag was saved, but the restart failed. Stop Dozed with systemctl --user stop dozed.service and check the service."
+        fi
+        echo "Restart failed. Restoring the previous service." >&2
+        mv "$tmp.original" "$unit"
+        ctl daemon-reload
+        ctl restart "$service"
+        exit 1
+    fi
+fi
+
+for _ in {1..30}; do
+    if "$bin/dozectl" status 2>/dev/null; then
+        if [[ $flag == --live ]]; then
+            cat <<'GUIDE'
+Check the mode above. With the starter config you are still in dry-run.
+To freeze eligible apps now, run dozectl mode live. Return with dozectl mode dry-run.
+For an idle laptop on battery, run dozectl trial start.
+On mains with CPU energy access, run dozectl trial start --on-mains.
+A trial can freeze apps and restores its starting mode when finished.
+To block live mode at startup again, run dozed-setup dry-run.
+GUIDE
+        fi
+        exit 0
+    fi
+    sleep 0.1
+done
+fail "Could not confirm the mode. Check systemctl --user status dozed.service."

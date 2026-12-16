@@ -45,7 +45,7 @@ struct Args {
     #[arg(long, conflicts_with = "live")]
     dry_run: bool,
 
-    /// Actually freeze and throttle applications.
+    /// Allow the configured mode, mode changes and trials to freeze and throttle apps.
     #[arg(long)]
     live: bool,
 
@@ -183,8 +183,10 @@ async fn main() -> Result<()> {
 
     // The command line wins over the file, and only `--live` grants actuation.
     let live = args.live || (!args.dry_run && cfg.mode.acts());
-    if live {
+    if live && cfg.mode.acts() {
         tracing::warn!("LIVE mode: applications will actually be frozen");
+    } else if live {
+        tracing::info!("dry-run: live mode and trials are available");
     } else {
         tracing::info!("dry-run: recording what would happen, touching nothing");
     }

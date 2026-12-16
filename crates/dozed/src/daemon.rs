@@ -2157,8 +2157,7 @@ impl Daemon {
     /// that dozing does nothing.
     pub fn start_trial(&mut self, plan: TrialPlan) -> Result<(), String> {
         if !self.is_live() {
-            return Err("daemon was started without --live, so a live block would not be live; \
-                        restart it with --live to run a trial"
+            return Err("daemon was started without --live. Run `dozed-setup allow-live` first, then start the trial."
                 .into());
         }
         if self.trial.as_ref().is_some_and(|t| !t.finished()) {
