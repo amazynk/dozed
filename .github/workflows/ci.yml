@@ -54,7 +54,7 @@ jobs:
           ./packaging/bundle.sh
           ./packaging/test-bundle.sh target/bundles/*.tar.gz
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: dozed-linux-x86_64
           path: target/bundles/
